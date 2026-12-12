@@ -13,24 +13,8 @@
       .replace(/"/g, "&quot;");
   }
 
-  /* ---------- family footer (same list as PrepNaija + PrepNaija itself;
-     PocketMind is deliberately not in its own footer) ---------- */
-  var FAMILY = [
-    ["Agent Roll Call", "agent-roll-call"], ["Name Atlas", "name-atlas"],
-    ["Naira Lens", "naira-lens"], ["Aeris", "aeris"], ["MemeLab", "memelab"],
-    ["VidGrab", "vidgrab"], ["PicToDraw", "pic-to-draw"], ["Text Lens", "text-lens"],
-    ["Agent Cards", "agent-cards"], ["Claim Checker", "claim-checker"],
-    ["Bet Diary", "bet-diary"], ["QR Maker", "qr-maker"], ["Scan to 3D", "scan-to-3d"],
-    ["Share Fly", "share-fly"], ["In-Game-Me", "in-game-me"],
-    ["Certified Signee", "certified-signee"], ["Show Picker", "show-picker"],
-    ["Beat Lab", "beat-lab"], ["Pipe Dash", "pipe-dash"], ["TrendLab", "trend-lab"],
-    ["Bangees Services", "bangees-services"], ["USSD Naija", "ussd-naija"],
-    ["TONScope", "tonscope"], ["Orange Hunt", "orange-hunt-mini"],
-    ["PrepNaija", "prepnaija"]
-  ];
-  var familyHtml = FAMILY.map(function (f) {
-    return '<a href="https://iambangees.github.io/' + f[1] + '/">' + f[0] + "</a>";
-  }).join(" · ") + ' · <a href="https://discaro.vercel.app">Discaro</a>';
+  /* ---------- family footer: single hub link ---------- */
+  var familyHtml = '<a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a>';
   $("familyNav").innerHTML = familyHtml;
   $("familyNavPanel").innerHTML = familyHtml;
 
