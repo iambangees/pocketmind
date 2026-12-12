@@ -376,10 +376,14 @@
   }
   function tierForDevice(tierKey, webgpu) {
     var tier = TIERS[tierKey] || TIERS.lite;
-    var variant = webgpu ? tier.webgpu : tier.wasm;
+    /* Mini/Lite always run WASM q8: WebGPU produced symbol gibberish on a
+       real Android phone with both q4f16 AND q4 (2026-12-12), while q8 on
+       CPU is proven correct. Slower, but right. Standard keeps WebGPU. */
+    var useWebgpu = webgpu && tierKey === "standard";
+    var variant = useWebgpu ? tier.webgpu : tier.wasm;
     return {
       tier: tier,
-      device: webgpu ? "webgpu" : "wasm",
+      device: useWebgpu ? "webgpu" : "wasm",
       dtype: variant.dtype,
       sizeMB: variant.sizeMB,
       sizeLabel: formatMB(variant.sizeMB)

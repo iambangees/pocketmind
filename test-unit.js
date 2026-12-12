@@ -34,9 +34,13 @@ ok("kokoro CDN pinned 1.2.1", /kokoro-js@1\.2\.1/.test(H.KOKORO_CDN));
 ok("4 voices incl af_heart",
   H.VOICES.length === 4 && H.VOICES.some((v) => v.id === "af_heart") &&
   H.VOICES.some((v) => v.id === "bf_emma"));
-ok("tierForDevice webgpu", (() => {
+ok("tierForDevice lite forces wasm q8 (WebGPU gibberish bug)", (() => {
   const i = H.tierForDevice("lite", true);
-  return i.device === "webgpu" && i.dtype === "q4" && i.sizeLabel === "386.5 MB";
+  return i.device === "wasm" && i.dtype === "q8" && i.sizeLabel === "363.1 MB";
+})());
+ok("tierForDevice standard keeps webgpu", (() => {
+  const i = H.tierForDevice("standard", true);
+  return i.device === "webgpu" && i.dtype === "q4f16";
 })());
 ok("tierForDevice wasm", (() => {
   const i = H.tierForDevice("standard", false);
