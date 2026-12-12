@@ -12,17 +12,17 @@
   var TRANSFORMERS_CDN = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
   var KOKORO_CDN = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
 
-  /* dtype note: in Transformers.js, dtype "q4f16" loads model_q4f16.onnx and
-     dtype "q8" loads the 8-bit quantized file (model_quantized.onnx in these
-     repos). WebGPU runs q4f16 fastest; the WASM fallback uses q8 because
-     q4f16 needs fp16 support WASM does not reliably have. */
+  /* dtype note: q4f16 produced symbol-gibberish on a real Android phone
+     (fp16 GPU bug, 2026-12-12), so Mini/Lite use q4 on WebGPU even though
+     the download is bigger. WASM uses q8. Standard keeps q4f16 (q4 would
+     be 919MB) — strong phones only anyway. */
   var TIERS = {
     mini: {
       key: "mini",
       name: "Mini",
       modelId: "onnx-community/SmolLM2-135M-Instruct-ONNX",
       modelLabel: "SmolLM2 135M",
-      webgpu: { dtype: "q4f16", sizeMB: 117.3 },
+      webgpu: { dtype: "q4", sizeMB: 180.6 },
       wasm: { dtype: "q8", sizeMB: 135.7 },
       blurb: "Smallest and safest — runs on almost any phone without " +
         "crashing the tab. Simple answers, drafting, Pidgin help.",
@@ -33,7 +33,7 @@
       name: "Lite",
       modelId: "onnx-community/SmolLM2-360M-Instruct-ONNX",
       modelLabel: "SmolLM2 360M",
-      webgpu: { dtype: "q4f16", sizeMB: 272.4 },
+      webgpu: { dtype: "q4", sizeMB: 386.5 },
       wasm: { dtype: "q8", sizeMB: 363.1 },
       blurb: "Fastest answers, smallest download. Best for explaining, " +
         "summarising, drafting short messages and Pidgin help.",
