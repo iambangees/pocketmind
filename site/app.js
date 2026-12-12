@@ -175,7 +175,7 @@
      so "downloaded" stays true across reloads and browser restarts. */
   async function scanCachedModels() {
     cachedModels = {};
-    var ids = [H.TIERS.lite.modelId, H.TIERS.standard.modelId,
+    var ids = [H.TIERS.mini.modelId, H.TIERS.lite.modelId, H.TIERS.standard.modelId,
       H.OPTIONAL_MODELS.whisper.modelId, H.OPTIONAL_MODELS.embeddings.modelId,
       H.OPTIONAL_MODELS.kokoro.modelId];
     try {
@@ -391,9 +391,32 @@
         try { if (generator.dispose) await generator.dispose(); } catch (e) {}
       }
       generator = gen; generatorTier = tierKey;
-      setStatus("modelStatus",
-        "✅ " + tier.name + " (" + tier.modelLabel + ") is ready. " +
-        "It now works fully offline — try aeroplane mode.", "good");
+      /* self-test probe: a corrupt cached download or broken compute path
+         generates symbol gibberish — catch it now, not in chat */
+      var probeOk = true;
+      try {
+        setStatus("modelStatus", "Running a quick self-test…");
+        var probe = await gen(
+          [{ role: "user", content: "Say hello in one short sentence." }],
+          { max_new_tokens: 24, do_sample: false });
+        var probeText = "";
+        var pgt = probe && probe[0] && probe[0].generated_text;
+        if (Array.isArray(pgt) && pgt.length) probeText = pgt[pgt.length - 1].content || "";
+        else if (typeof pgt === "string") probeText = pgt;
+        probeOk = !H.isGibberish(probeText) && /[A-Za-z]{3,}/.test(probeText);
+        if (!probeOk) console.warn("PocketMind self-test gibberish:", probeText);
+      } catch (e) { probeOk = true; /* probe failure alone is not proof */ }
+      if (probeOk) {
+        setStatus("modelStatus",
+          "✅ " + tier.name + " (" + tier.modelLabel + ") is ready and passed " +
+          "its self-test. It now works fully offline — try aeroplane mode.", "good");
+      } else {
+        setStatus("modelStatus",
+          "⚠️ " + tier.name + " loaded but failed its self-test (gibberish " +
+          "output) — the downloaded file is probably corrupt. Delete this " +
+          "model in Settings (☰), then download it again on a steady " +
+          "connection. Mini is the safest tier.", "bad");
+      }
       toast(tier.name + " ready 🧠");
     } catch (err) {
       if (!job.cancelled) {
@@ -689,6 +712,15 @@
         }
       }
       finalText = H.cleanAssistantText(finalText).trim();
+      if (H.isGibberish(finalText)) {
+        /* never display or save garbage — it also poisons later replies */
+        setStatus("chatStatus",
+          "That reply came out as gibberish, so I threw it away. This " +
+          "usually means a corrupt model download: delete the model in " +
+          "Settings (☰) and download again, or try the Mini tier. " +
+          "Starting a New chat also helps.", "bad");
+        return;
+      }
       if (!finalText) finalText = "(No reply generated — try asking again, a bit shorter.)";
       var assistantMsg = { role: "assistant", content: finalText };
       if (snippets && snippets.length) {

@@ -220,6 +220,18 @@ ok("splitForSpeech long sentence hard-splits", (() => {
   return parts.length > 3 && parts.every((p) => p.length <= 100);
 })());
 ok("splitForSpeech empty", H.splitForSpeech("").length === 0);
+ok("isGibberish catches phone symbol output",
+  H.isGibberish("'2\";2/2.,!:#*&24+4/::>)53-%") === true);
+ok("isGibberish passes normal English",
+  H.isGibberish("Hello! I am PocketMind, a small assistant on your phone.") === false);
+ok("isGibberish never judges short replies", H.isGibberish("ok :)") === false);
+ok("buildChatMessages drops gibberish assistant history", (() => {
+  const m = H.buildChatMessages(
+    [{ role: "user", content: "hi" },
+     { role: "assistant", content: "'2\";2/2.,!:#*&24+4/::>)53-%" }],
+    "who are you?", { tierKey: "mini" });
+  return m.length === 3 && m[1].content === "hi" && m[2].content === "who are you?";
+})());
 
 console.log("\n" + pass + "/" + (pass + fail) + " unit tests passed");
 process.exit(fail === 0 ? 0 : 1);
