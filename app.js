@@ -288,7 +288,7 @@
     var recommended = H.recommendTier(caps);
     var grid = $("tierGrid");
     grid.innerHTML = "";
-    ["lite", "standard"].forEach(function (key) {
+    ["mini", "lite", "standard"].forEach(function (key) {
       var info = H.tierForDevice(key, caps.webgpu);
       var tier = info.tier;
       var isCached = !!cachedModels[tier.modelId];
@@ -440,7 +440,7 @@
   });
 
   function allModelRows() {
-    var rows = ["lite", "standard"].map(function (key) {
+    var rows = ["mini", "lite", "standard"].map(function (key) {
       var info = H.tierForDevice(key, caps.webgpu);
       return { name: info.tier.name + " chat — " + info.tier.modelLabel,
         meta: info.sizeLabel + " · " + info.tier.modelId,

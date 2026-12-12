@@ -17,6 +17,17 @@
      repos). WebGPU runs q4f16 fastest; the WASM fallback uses q8 because
      q4f16 needs fp16 support WASM does not reliably have. */
   var TIERS = {
+    mini: {
+      key: "mini",
+      name: "Mini",
+      modelId: "onnx-community/SmolLM2-135M-Instruct-ONNX",
+      modelLabel: "SmolLM2 135M",
+      webgpu: { dtype: "q4f16", sizeMB: 117.3 },
+      wasm: { dtype: "q8", sizeMB: 135.7 },
+      blurb: "Smallest and safest — runs on almost any phone without " +
+        "crashing the tab. Simple answers, drafting, Pidgin help.",
+      speed: "Start here if unsure. Upgrade later if your phone handles it."
+    },
     lite: {
       key: "lite",
       name: "Lite",
@@ -35,9 +46,10 @@
       modelLabel: "Qwen3 0.6B",
       webgpu: { dtype: "q4f16", sizeMB: 569.8 },
       wasm: { dtype: "q8", sizeMB: 617.7 },
-      blurb: "Smarter, better English and reasoning. Needs a stronger phone " +
-        "and about double the download of Lite.",
-      speed: "Best with WebGPU. On WASM-only phones expect slow replies."
+      blurb: "Smarter, better English and reasoning. STRONG PHONES ONLY " +
+        "(8GB+ RAM): on smaller phones loading it can crash the browser " +
+        "tab (\"Aw, Snap!\"). Lite is the safe pick for most phones.",
+      speed: "Needs WebGPU + lots of free RAM. If it crashes, use Lite."
     }
   };
 
