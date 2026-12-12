@@ -172,6 +172,9 @@
     var messages = [{ role: "system", content: systemPromptFor(opts.tierKey) }];
     var past = trimHistory(history || [], 20, 12000);
     for (var i = 0; i < past.length; i++) {
+      /* never feed symbol-gibberish back as context: the model mimics it
+         and every later reply stays garbage (history poisoning) */
+      if (past[i].role === "assistant" && isGibberish(past[i].content)) continue;
       messages.push({ role: past[i].role, content: past[i].content });
     }
     var finalUser = String(userText || "");
@@ -201,6 +204,19 @@
 
   /* Strip Qwen3-style <think>...</think> blocks (and a dangling open tag
      while streaming) so reasoning never leaks into the visible answer. */
+  var APP_VERSION = "v5";
+
+  /* Symbol-gibberish detector. Real replies are mostly letters/spaces;
+     corrupted weights or a broken GPU path produce output like
+     "'2\";2/2.,!:#*&24+4/::>)53-%". Short replies are never judged. */
+  function isGibberish(text) {
+    var t = String(text == null ? "" : text).trim();
+    if (t.length < 24) return false;
+    var letters = (t.match(/[A-Za-z]/g) || []).length;
+    var spaces = (t.match(/\s/g) || []).length;
+    return (letters + spaces) / t.length < 0.55;
+  }
+
   function cleanAssistantText(text) {
     var t = String(text == null ? "" : text);
     t = t.replace(/<think>[\s\S]*?<\/think>/g, "");
@@ -414,6 +430,8 @@
     buildChatMessages: buildChatMessages,
     buildDocPrompt: buildDocPrompt,
     cleanAssistantText: cleanAssistantText,
+    isGibberish: isGibberish,
+    APP_VERSION: APP_VERSION,
     chunkText: chunkText,
     cosine: cosine,
     topKChunks: topKChunks,
