@@ -12,8 +12,8 @@ function near(a, b, eps) { return Math.abs(a - b) <= (eps || 1e-9); }
 /* ---- tier / model catalogue sanity (verified HF sizes, 2026-12-12) ---- */
 ok("lite model id", H.TIERS.lite.modelId === "onnx-community/SmolLM2-360M-Instruct-ONNX");
 ok("standard model id", H.TIERS.standard.modelId === "onnx-community/Qwen3-0.6B-ONNX");
-ok("lite webgpu q4f16 272.4MB",
-  H.TIERS.lite.webgpu.dtype === "q4f16" && H.TIERS.lite.webgpu.sizeMB === 272.4);
+ok("lite webgpu q4 386.5MB",
+  H.TIERS.lite.webgpu.dtype === "q4" && H.TIERS.lite.webgpu.sizeMB === 386.5);
 ok("lite wasm q8 363.1MB",
   H.TIERS.lite.wasm.dtype === "q8" && H.TIERS.lite.wasm.sizeMB === 363.1);
 ok("standard webgpu q4f16 569.8MB",
@@ -36,7 +36,7 @@ ok("4 voices incl af_heart",
   H.VOICES.some((v) => v.id === "bf_emma"));
 ok("tierForDevice webgpu", (() => {
   const i = H.tierForDevice("lite", true);
-  return i.device === "webgpu" && i.dtype === "q4f16" && i.sizeLabel === "272.4 MB";
+  return i.device === "webgpu" && i.dtype === "q4" && i.sizeLabel === "386.5 MB";
 })());
 ok("tierForDevice wasm", (() => {
   const i = H.tierForDevice("standard", false);
