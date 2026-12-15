@@ -3,8 +3,8 @@
    "transformers-cache" and are never touched here: activate deletes only
    old pocketmind-* shell caches, never other caches. Cross-origin requests
    (Hugging Face model downloads, CDN libraries) are never intercepted. */
-var CACHE = "pocketmind-v7";
-var CORE = ["./", "./index.html", "./app.js", "./helpers.js",
+var CACHE = "pocketmind-v8";
+var CORE = ["./", "./index.html", "./app.js", "./helpers.js", "./icons.js",
   "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./apple-touch-icon.png"];
 

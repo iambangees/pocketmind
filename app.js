@@ -6,6 +6,8 @@
 (function () {
   "use strict";
   var H = window.PocketHelpers;
+  var I = window.PocketIcons;
+  function icon(name, size) { return I ? I.icon(name, size || 18) : ""; }
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? "" : s)
@@ -14,20 +16,23 @@
   }
 
   /* ---------- family footer: single hub link ---------- */
-  var familyHtml = '<a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a>';
+  var familyHtml = '<a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;">' + icon("sparkles", 16) + 'More projects by Bangees ' + icon("arrowRight", 15) + '</a>';
   $("familyNav").innerHTML = familyHtml;
   $("familyNavPanel").innerHTML = familyHtml;
 
   /* ---------- persisted state ---------- */
   var LS_KEY = "pocketmind-v1";
   var DOCS_KEY = "pocketmind-docs-v1";
-  var state = { tier: "lite", voice: "af_heart", history: [], docsOn: false };
+  var state = { tier: "lite", voice: "af_heart", history: [], docsOn: false,
+    theme: "violet", fontSize: "medium" };
   try {
     var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
     if (saved && typeof saved === "object") state = Object.assign(state, saved);
   } catch (e) {}
   if (!H.TIERS[state.tier]) state.tier = "lite";
   if (!Array.isArray(state.history)) state.history = [];
+  if (["violet", "ocean", "sunset"].indexOf(state.theme) === -1) state.theme = "violet";
+  if (["small", "medium", "large"].indexOf(state.fontSize) === -1) state.fontSize = "medium";
   function saveState() {
     try {
       state.history = H.trimHistory(state.history);
@@ -59,7 +64,7 @@
   var toastTimer = null;
   function toast(msg) {
     var t = $("toast");
-    t.textContent = msg;
+    t.innerHTML = icon("sparkles", 17) + "<span>" + esc(msg) + "</span>";
     t.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3400);
@@ -83,7 +88,10 @@
 
   function setStatus(id, msg, kind) {
     var el = $(id);
-    el.textContent = msg || "";
+    var ic = kind === "good" ? "checkCircle" : kind === "warn" ? "alert"
+      : kind === "bad" ? "alert" : "";
+    el.innerHTML = msg
+      ? (ic ? icon(ic, 17) : "") + "<span>" + esc(msg) + "</span>" : "";
     el.className = "statusLine" + (kind ? " " + kind : "");
   }
 
@@ -91,7 +99,8 @@
   function renderNet() {
     caps.online = navigator.onLine;
     $("netDot").className = "dot " + (caps.online ? "on" : "off");
-    $("netText").textContent = caps.online ? "Online" : "Offline";
+    $("netText").innerHTML = icon(caps.online ? "wifi" : "wifiOff", 14) +
+      " " + (caps.online ? "Online" : "Offline");
     $("capNet").textContent = caps.online ? "Online" : "Offline — fine after download";
   }
   window.addEventListener("online", renderNet);
@@ -110,7 +119,8 @@
       }
     } catch (e) { webgpu = false; }
     caps.webgpu = webgpu;
-    $("capWebgpu").textContent = webgpu ? "✅ Available — fast mode" : "Not available";
+    $("capWebgpu").innerHTML = webgpu
+      ? icon("checkCircle", 17) + "Available — fast mode" : "Not available";
     $("capWebgpuSub").textContent = webgpu
       ? "Chat runs on your GPU. Smaller q4f16 download, much faster replies."
       : "Chat will use the CPU (WASM) with the q8 download. It works, just slower.";
@@ -260,7 +270,7 @@
       setStatus("modelStatus",
         "Cancelling… PocketMind has stopped waiting. The browser may still " +
         "finish caching some files in the background — you can delete the " +
-        "model in Settings (☰) afterwards if you want the space back.", "warn");
+        "model in Settings afterwards if you want the space back.", "warn");
       clearProgress();
       downloading = null;
       renderTiers(); renderModelList();
@@ -281,12 +291,14 @@
       var card = document.createElement("div");
       card.className = "tier" + (state.tier === key ? " selected" : "");
       card.id = "tier-" + key;
+      var tierIcon = key === "mini" ? "feather" : key === "lite" ? "zap" : "rocket";
       card.innerHTML =
+        '<div class="tierIcon">' + icon(tierIcon, 23) + "</div>" +
         '<div class="tierTop"><span class="tierName">' + esc(tier.name) + "</span>" +
         '<span class="tierModel">' + esc(tier.modelLabel) + "</span>" +
-        (key === recommended ? '<span class="badge rec">Recommended for this phone</span>' : "") +
-        (isLoaded ? '<span class="badge">Loaded &amp; ready</span>'
-          : isCached ? '<span class="badge">Downloaded ✓</span>' : "") +
+        (key === recommended ? '<span class="badge rec">' + icon("sparkles", 12) + 'Recommended for this phone</span>' : "") +
+        (isLoaded ? '<span class="badge">' + icon("check", 12) + 'Loaded &amp; ready</span>'
+          : isCached ? '<span class="badge">' + icon("download", 12) + 'Downloaded</span>' : "") +
         "</div>" +
         '<div class="tierSize">' + esc(info.sizeLabel) +
         " <small>+ small config/tokenizer files · " +
@@ -295,12 +307,13 @@
         "<p>" + esc(tier.speed) + "</p>" +
         '<button class="btn" data-tier-btn="' + key + '"' +
         (busy || isLoaded ? " disabled" : "") + ">" +
-        (isLoaded ? "✅ Ready to chat"
-          : isCached ? "Load " + tier.name + " (already downloaded)"
-          : "⬇ Download " + tier.name + " (" + info.sizeLabel + ")") +
+        (isLoaded ? icon("checkCircle", 18) + "Ready to chat"
+          : isCached ? icon("zap", 18) + "Load " + tier.name + " (already downloaded)"
+          : icon("download", 18) + "Download " + tier.name + " (" + info.sizeLabel + ")") +
         "</button>" +
         (isCached && !isLoaded
-          ? '<button class="btn danger" data-tier-del="' + key + '">Delete download</button>'
+          ? '<button class="btn danger" data-tier-del="' + key + '">' +
+            icon("trash", 16) + "Delete download</button>"
           : "");
       card.addEventListener("click", function (e) {
         if (e.target.closest("button")) return;
@@ -392,16 +405,16 @@
       } catch (e) { probeOk = true; /* probe failure alone is not proof */ }
       if (probeOk) {
         setStatus("modelStatus",
-          "✅ " + tier.name + " (" + tier.modelLabel + ") is ready and passed " +
+          tier.name + " (" + tier.modelLabel + ") is ready and passed " +
           "its self-test. It now works fully offline — try aeroplane mode.", "good");
       } else {
         setStatus("modelStatus",
-          "⚠️ " + tier.name + " loaded but failed its self-test (gibberish " +
+          tier.name + " loaded but failed its self-test (gibberish " +
           "output) — the downloaded file is probably corrupt. Delete this " +
-          "model in Settings (☰), then download it again on a steady " +
+          "model in Settings, then download it again on a steady " +
           "connection. Mini is the safest tier.", "bad");
       }
-      toast(tier.name + " ready 🧠");
+      toast(tier.name + " ready");
     } catch (err) {
       if (!job.cancelled) {
         setStatus("modelStatus",
@@ -470,9 +483,10 @@
       div.innerHTML =
         '<div><div class="mName">' + esc(row.name) + "</div>" +
         '<div class="mMeta">' + esc(row.meta) + " · " +
-        (isCached ? "downloaded ✓" : "not downloaded") + "</div></div>" +
+        (isCached ? "downloaded" : "not downloaded") + "</div></div>" +
         (isCached
-          ? '<button class="btn danger small" data-del="' + esc(row.modelId) + '">Delete</button>'
+          ? '<button class="btn danger small" data-del="' + esc(row.modelId) + '">' +
+            icon("trash", 15) + "Delete</button>"
           : "");
       list.appendChild(div);
     });
@@ -506,10 +520,13 @@
   function renderQuickChips() {
     var wrap = $("quickChips");
     wrap.innerHTML = "";
+    var quickIcons = { explain: "bulb", summarise: "list", message: "pen",
+      pidgin: "languages", fix: "spell" };
     H.QUICK_ACTIONS.forEach(function (action) {
       var chip = document.createElement("button");
       chip.className = "chip";
-      chip.textContent = action.label;
+      chip.innerHTML = icon(quickIcons[action.key] || "sparkles", 16) +
+        "<span>" + esc(action.label) + "</span>";
       chip.setAttribute("data-quick", action.key);
       chip.addEventListener("click", function () {
         var input = $("chatInput");
@@ -534,15 +551,15 @@
       var actions = document.createElement("div");
       actions.className = "msgActions";
       var copyBtn = document.createElement("button");
-      copyBtn.textContent = "⧉ Copy";
+      copyBtn.innerHTML = icon("copy", 15) + "<span>Copy</span>";
       copyBtn.addEventListener("click", async function () {
         try {
           await navigator.clipboard.writeText(msg.content);
-          toast("Copied ✓");
+          toast("Copied");
         } catch (e) { toast("Copy failed — long-press the text instead."); }
       });
       var speakBtn = document.createElement("button");
-      speakBtn.textContent = "🔊 Read aloud";
+      speakBtn.innerHTML = icon("speaker", 15) + "<span>Read aloud</span>";
       speakBtn.addEventListener("click", function () { readAloud(msg.content, speakBtn); });
       actions.appendChild(copyBtn);
       actions.appendChild(speakBtn);
@@ -550,7 +567,7 @@
       if (msg.sources && msg.sources.length) {
         var src = document.createElement("div");
         src.className = "sources";
-        src.innerHTML = "<b>From your documents:</b>";
+        src.innerHTML = "<b>" + icon("doc", 14) + " From your documents:</b>";
         msg.sources.forEach(function (s) {
           var q = document.createElement("blockquote");
           q.textContent = "“" + s.text.slice(0, 320) +
@@ -570,9 +587,10 @@
       var empty = document.createElement("div");
       empty.className = "empty";
       empty.id = "chatEmpty";
-      empty.innerHTML = "No messages yet.<br>Once your model is downloaded, " +
-        "ask it to explain something, summarise a long text, or help you " +
-        "write a message — even in aeroplane mode. ✈️";
+      empty.innerHTML = icon("plane", 30) + "<br>No messages yet.<br>" +
+        "Once your model is downloaded, ask it to explain something, " +
+        "summarise a long text, or help you write a message — even in " +
+        "aeroplane mode.";
       wrap.appendChild(empty);
       return;
     }
@@ -701,7 +719,7 @@
         setStatus("chatStatus",
           "That reply came out as gibberish, so I threw it away. This " +
           "usually means a corrupt model download: delete the model in " +
-          "Settings (☰) and download again, or try the Mini tier. " +
+          "Settings and download again, or try the Mini tier. " +
           "Starting a New chat also helps.", "bad");
         return;
       }
@@ -760,7 +778,7 @@
       var result = await loader(makeProgressReporter(
         (isCached ? "Loading " : "Downloading ") + model.name));
       if (job.cancelled) return null;
-      setStatus("modelStatus", "✅ " + model.name + " ready — works offline now.", "good");
+      setStatus("modelStatus", model.name + " ready — works offline now.", "good");
       return result;
     } catch (err) {
       if (!job.cancelled) {
@@ -855,15 +873,15 @@
       stream.getTracks().forEach(function (t) { t.stop(); });
       recording = false;
       $("micBtn").classList.remove("recording");
-      $("micBtn").textContent = "🎙️";
+      $("micBtn").innerHTML = icon("mic", 22);
       await transcribeRecording(new Blob(recordChunks,
         { type: recorder.mimeType || "audio/webm" }));
     };
     recorder.start();
     recording = true;
     $("micBtn").classList.add("recording");
-    $("micBtn").textContent = "⏹";
-    setStatus("chatStatus", "🎙️ Listening… tap the mic again to stop. " +
+    $("micBtn").innerHTML = icon("stop", 20);
+    setStatus("chatStatus", "Listening… tap the mic again to stop. " +
       "Speech is transcribed on this phone (English works best).");
   });
   function stopRecording() {
@@ -899,7 +917,7 @@
       input.value = (input.value ? input.value.replace(/\s+$/, "") + " " : "") + text;
       autoGrow(input);
       input.focus();
-      setStatus("chatStatus", "Voice typed ✓ — check it, then tap send.", "good");
+      setStatus("chatStatus", "Voice typed — check it, then tap send.", "good");
     } catch (err) {
       setStatus("chatStatus", "Transcription failed: " + friendlyError(err), "bad");
     }
@@ -917,7 +935,7 @@
     var chunks = H.splitForSpeech(text, 350);
     if (!chunks.length) return;
     speaking = true; speakCancelled = false;
-    if (btn) btn.textContent = "⏹ Stop reading";
+    if (btn) btn.innerHTML = icon("stop", 15) + "<span>Stop reading</span>";
     try {
       for (var i = 0; i < chunks.length; i++) {
         if (speakCancelled) break;
@@ -929,7 +947,7 @@
       toast("Read aloud failed: " + friendlyError(err));
     } finally {
       speaking = false; currentAudio = null;
-      if (btn) btn.textContent = "🔊 Read aloud";
+      if (btn) btn.innerHTML = icon("speaker", 15) + "<span>Read aloud</span>";
     }
   }
 
@@ -982,12 +1000,12 @@
     Object.keys(bySource).forEach(function (source) {
       var div = document.createElement("div");
       div.className = "docItem";
-      div.innerHTML = "<span>📄 <b>" + esc(source) + "</b> · " +
+      div.innerHTML = "<span>" + icon("doc", 17) + "<b>" + esc(source) + "</b> · " +
         bySource[source] + " excerpt" + (bySource[source] === 1 ? "" : "s") +
         "</span>";
       var del = document.createElement("button");
       del.className = "btn danger small";
-      del.textContent = "Remove";
+      del.innerHTML = icon("trash", 15) + "<span>Remove</span>";
       del.addEventListener("click", function () {
         docChunks = docChunks.filter(function (c) { return c.source !== source; });
         saveDocs(); renderDocs();
@@ -1071,7 +1089,7 @@
       }
       state.docsOn = true; saveState();
       renderDocs();
-      toast("“" + name + "” added 📄");
+      toast("“" + name + "” added");
       $("chatCard").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
       setStatus("docStatus", "Could not add that document: " +
@@ -1109,8 +1127,36 @@
     $("docFile").value = "";
   });
 
+  /* ---------- appearance (theme + message text size) ---------- */
+  function applyAppearance() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.documentElement.setAttribute("data-fontsize", state.fontSize);
+    document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-theme-pick") === state.theme ? "true" : "false");
+    });
+    document.querySelectorAll("[data-font-pick]").forEach(function (b) {
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-font-pick") === state.fontSize ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme-pick");
+      saveState(); applyAppearance();
+    });
+  });
+  document.querySelectorAll("[data-font-pick]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.fontSize = b.getAttribute("data-font-pick");
+      saveState(); applyAppearance();
+    });
+  });
+
   /* ---------- init ---------- */
   function init() {
+    if (I) I.hydrate(document);
+    applyAppearance();
     $("setTier").value = state.tier;
     var voiceSelect = $("setVoice");
     H.VOICES.forEach(function (v) {

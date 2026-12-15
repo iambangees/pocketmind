@@ -18,6 +18,8 @@
     --line:rgba(167,139,250,.22); --text:#f2eefc; --muted:#b9aede;
     --violet:#8b5cf6; --indigo:#6366f1; --pink:#e879f9; --good:#34d399;
     --warn:#fbbf24; --bad:#fb7185; --radius:18px;
+    --acc1:#8b5cf6; --acc2:#6366f1; --acc3:#e879f9; --chatFont:15px;
+    --glow:rgba(139,92,246,.55); --selBg:rgba(139,92,246,.14);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -38,11 +40,12 @@
   .headerIn{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
   .orb{
     width:38px;height:38px;border-radius:12px;flex:0 0 auto;position:relative;
-    background:linear-gradient(135deg,var(--violet),var(--indigo) 55%,var(--pink));
-    box-shadow:0 6px 22px rgba(139,92,246,.55);
+    background:linear-gradient(135deg,var(--acc1),var(--acc2) 55%,var(--acc3));
+    box-shadow:0 6px 22px var(--glow);
   }
   .orb::after{content:"";position:absolute;inset:11px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.15) 55%,transparent 70%)}
+  .orb .ic{position:absolute;inset:0;margin:auto;color:#fff;z-index:1}
   .brand{font-weight:800;font-size:19px;letter-spacing:.2px;line-height:1.1;white-space:nowrap}
   .brand small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);white-space:nowrap}
   .spacer{flex:1}
@@ -56,7 +59,7 @@
   }
   .hero{padding:26px 4px 6px}
   .hero h1{font-size:clamp(28px,7vw,40px);line-height:1.08;margin:0 0 10px;
-    background:linear-gradient(90deg,#fff,#c4b5fd 55%,var(--pink));
+    background:linear-gradient(90deg,#fff,#c4b5fd 55%,var(--acc3));
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:var(--muted);font-size:16px;line-height:1.55;margin:0}
   .honest{
@@ -84,8 +87,8 @@
     border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;
     background:rgba(255,255,255,.035);transition:border-color .15s,background .15s;
   }
-  .tier.selected{border-color:var(--violet);background:rgba(139,92,246,.14);
-    box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+  .tier.selected{border-color:var(--acc1);background:var(--selBg);
+    box-shadow:0 0 0 3px var(--selBg)}
   .tierTop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .tierName{font-size:18px;font-weight:850}
   .tierModel{color:var(--muted);font-size:13px;font-weight:650}
@@ -98,7 +101,7 @@
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border:0;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:800;
-    cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--violet),var(--indigo));
+    cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--acc1),var(--acc2));
     box-shadow:0 8px 20px rgba(99,102,241,.4);width:100%;margin-top:12px;
   }
   .btn:active{transform:translateY(1px)}
@@ -109,7 +112,7 @@
   .progressWrap{height:10px;border-radius:999px;background:rgba(255,255,255,.09);
     overflow:hidden;margin-top:12px;display:none}
   .progressBar{height:100%;width:0%;border-radius:999px;
-    background:linear-gradient(90deg,var(--violet),var(--pink));transition:width .25s}
+    background:linear-gradient(90deg,var(--acc1),var(--acc3));transition:width .25s}
   .progressText{font-size:13px;color:var(--muted);margin-top:7px;min-height:18px;line-height:1.45}
   .statusLine{font-size:13.5px;margin-top:10px;line-height:1.5}
   .statusLine.good{color:#6ee7b7}.statusLine.warn{color:#fcd34d}.statusLine.bad{color:#fda4af}
@@ -118,15 +121,15 @@
     border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--text);
     border-radius:999px;padding:10px 14px;min-height:42px;font-size:13.5px;font-weight:700;cursor:pointer;
   }
-  .chip:active{background:rgba(139,92,246,.3)}
+  .chip:active{background:var(--selBg)}
   #messages{display:flex;flex-direction:column;gap:12px;margin-top:14px;min-height:120px}
   .empty{
     text-align:center;color:var(--muted);padding:26px 14px;border:1.5px dashed var(--line);
     border-radius:16px;font-size:14.5px;line-height:1.6;
   }
-  .msg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.58;font-size:15px;
+  .msg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.58;font-size:var(--chatFont);
     white-space:pre-wrap;word-wrap:break-word}
-  .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--violet),var(--indigo));
+  .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--acc1),var(--acc2));
     border-bottom-right-radius:5px}
   .msg.assistant{align-self:flex-start;background:rgba(255,255,255,.065);
     border:1px solid var(--line);border-bottom-left-radius:5px}
@@ -140,26 +143,27 @@
   .sources b{color:#c4b5fd}
   .sources blockquote{margin:7px 0 0;padding:8px 10px;border-left:3px solid var(--violet);
     background:rgba(0,0,0,.22);border-radius:0 9px 9px 0;line-height:1.5}
+  .sources blockquote .ic{vertical-align:-3px;margin-right:5px;color:var(--acc3)}
   .typing{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);
-    animation:pulse 1s infinite alternate;vertical-align:middle;margin-left:4px}
+    animation:pulse 1s infinite alternate;vertical-align:middle;margin-left:4px;background:var(--acc3)}
   @keyframes pulse{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
   .composer{display:flex;gap:9px;align-items:flex-end;margin-top:14px}
   textarea,input[type="text"],select{
     width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--text);
     border-radius:13px;padding:12px;font-size:16px;font-family:inherit;line-height:1.45;
   }
-  textarea:focus,input:focus,select:focus{outline:2px solid rgba(139,92,246,.6);outline-offset:1px}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--acc1);outline-offset:1px}
   #chatInput{resize:none;max-height:150px}
   .roundBtn{
     flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
     background:rgba(255,255,255,.07);color:var(--text);font-size:20px;cursor:pointer;
   }
-  .roundBtn.send{background:linear-gradient(135deg,var(--violet),var(--indigo));border:0;
+  .roundBtn.send{background:linear-gradient(135deg,var(--acc1),var(--acc2));border:0;color:#fff;
     box-shadow:0 8px 20px rgba(99,102,241,.45)}
   .roundBtn.recording{background:rgba(251,113,133,.3);border-color:var(--bad);
     animation:pulse .7s infinite alternate}
   .toggleRow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14.5px;font-weight:700}
-  .toggleRow input{width:20px;height:20px;accent-color:var(--violet)}
+  .toggleRow input{width:20px;height:20px;accent-color:var(--acc1)}
   .hidden{display:none !important}
   .docItem{display:flex;gap:10px;align-items:center;justify-content:space-between;
     background:rgba(255,255,255,.045);border:1px solid var(--line);
@@ -213,16 +217,72 @@
     .capGrid{gap:8px}
   }
   @media (max-width:360px){ .capGrid{grid-template-columns:1fr} }
+
+  /* ---- icons + polish (v6) ---- */
+  .ic{flex:0 0 auto;vertical-align:middle}
+  h2 .ic,h3 .ic{color:var(--acc3);margin-right:8px;vertical-align:-4px}
+  .iconBtn{display:inline-flex;align-items:center;justify-content:center}
+  .iconBtn:hover,.roundBtn:hover{border-color:var(--acc1)}
+  .roundBtn{display:inline-flex;align-items:center;justify-content:center}
+  .btn .ic{margin-right:2px}
+  .chip{display:inline-flex;align-items:center;gap:7px}
+  .chip .ic{color:var(--acc3)}
+  .chip:hover{border-color:var(--acc1);transform:translateY(-1px)}
+  .chip{transition:transform .12s,border-color .12s,background .12s}
+  .badge{display:inline-flex;align-items:center;gap:4px}
+  .tier{transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+  .tier:hover{transform:translateY(-2px);border-color:var(--acc1)}
+  .tierIcon{width:42px;height:42px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--selBg),rgba(255,255,255,.04));border:1px solid var(--line);color:var(--acc3);margin-bottom:10px}
+  .statusLine{display:flex;gap:7px;align-items:flex-start}
+  .statusLine .ic{margin-top:1px}
+  .statusLine:empty{display:none}
+  .toast{display:flex;align-items:center;gap:8px;justify-content:center}
+  .toast .ic{color:var(--acc3)}
+  .msgActions button{display:inline-flex;align-items:center;gap:6px}
+  .msgActions button:hover{border-color:var(--acc1)}
+  .docItem .ic{color:var(--acc3);margin-right:6px;vertical-align:-3px}
+  .cap .k{display:flex;align-items:center;gap:6px}
+  .cap .k .ic{color:var(--acc3)}
+  .cap .v .ic{color:var(--good);vertical-align:-3px;margin-right:5px}
+  .empty .ic{color:var(--acc3);margin-bottom:8px}
+  .honest{display:flex;gap:10px}
+  .honest .ic{color:var(--warn);margin-top:2px}
+  button:focus-visible,a:focus-visible,.tier:focus-visible{outline:2px solid var(--acc3);outline-offset:2px}
+  .swatchRow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .swatch{flex:1;min-width:92px;border:1.5px solid var(--line);background:rgba(255,255,255,.045);
+    color:var(--text);border-radius:14px;padding:11px 8px;cursor:pointer;font-weight:750;font-size:13.5px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px}
+  .swatch .dot3{width:34px;height:34px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .swatch[aria-pressed="true"]{border-color:var(--acc1);background:var(--selBg);box-shadow:0 0 0 3px var(--selBg)}
+  .segRow{display:flex;gap:8px;margin-top:10px}
+  .seg{flex:1;border:1.5px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);
+    border-radius:12px;padding:10px 6px;cursor:pointer;font-weight:750;min-height:44px}
+  .seg[aria-pressed="true"]{border-color:var(--acc1);background:var(--selBg)}
+  html[data-fontsize="small"]{--chatFont:14px}
+  html[data-fontsize="large"]{--chatFont:17px}
+  /* themes */
+  html[data-theme="ocean"]{--bg:#061a24;--bg2:#082635;--card:#0b3040;--card2:#0e3a4d;
+    --line:rgba(94,234,212,.22);--text:#eafcf8;--muted:#a7d8d2;
+    --acc1:#0ea5b7;--acc2:#2563eb;--acc3:#5eead4;--glow:rgba(14,165,183,.55);--selBg:rgba(14,165,183,.16)}
+  html[data-theme="sunset"]{--bg:#22101c;--bg2:#2e1424;--card:#3a1a2c;--card2:#462036;
+    --line:rgba(251,191,36,.24);--text:#fff5ec;--muted:#e3c3b8;
+    --acc1:#f97316;--acc2:#e11d48;--acc3:#fbbf24;--glow:rgba(249,115,22,.5);--selBg:rgba(249,115,22,.16)}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+  }
+
 </style>
 </head>
 <body>
 <header>
   <div class="headerIn">
-    <div class="orb" aria-hidden="true"></div>
-    <div class="brand">PocketMind <span id="appVersion">v5</span><small>AI that lives on your phone</small></div>
+    <div class="orb" aria-hidden="true"><span data-icon="brain" data-icon-size="21"></span></div>
+    <div class="brand">PocketMind <span id="appVersion">v6</span><small>AI that lives on your phone</small></div>
     <div class="spacer"></div>
     <span class="pill" id="netPill"><span class="dot" id="netDot"></span><span id="netText">Checking…</span></span>
-    <button class="iconBtn" id="menuBtn" aria-label="Open settings">☰</button>
+    <button class="iconBtn" id="menuBtn" aria-label="Open settings" title="Settings"><span data-icon="gear" data-icon-size="21"></span></button>
   </div>
 </header>
 
@@ -233,30 +293,30 @@
     server, no data cost after the one-time download — and everything you
     type, say or paste stays on this device.</p>
     <div class="honest" id="honestBanner">
-      <strong>Honest talk:</strong> this is a small on-device model, not big
+      <span data-icon="shield" data-icon-size="20"></span><div><strong>Honest talk:</strong> this is a small on-device model, not big
       cloud AI. It is great for explaining things simply, summarising,
       drafting messages, fixing English and Pidgin help. It can be wrong
       on hard facts and maths, and replies are slower than ChatGPT. In
-      return: it works with zero network, and everything stays on your phone.
+      return: it works with zero network, and everything stays on your phone.</div>
     </div>
   </section>
 
   <!-- CAPABILITY -->
   <section class="card" id="capCard">
-    <h2>📱 Your phone</h2>
+    <h2><span data-icon="phone" data-icon-size="22"></span>Your phone</h2>
     <p class="muted">What this device can do, checked live just now. Nothing
     downloads until you tap a download button yourself.</p>
     <div class="capGrid">
-      <div class="cap"><div class="k">WebGPU (fast mode)</div>
+      <div class="cap"><div class="k"><span data-icon="cpu" data-icon-size="15"></span>WebGPU (fast mode)</div>
         <div class="v" id="capWebgpu">Checking…</div>
         <div class="s" id="capWebgpuSub"></div></div>
-      <div class="cap"><div class="k">Memory</div>
+      <div class="cap"><div class="k"><span data-icon="layers" data-icon-size="15"></span>Memory</div>
         <div class="v" id="capMemory">Checking…</div>
         <div class="s" id="capMemorySub"></div></div>
-      <div class="cap"><div class="k">Storage</div>
+      <div class="cap"><div class="k"><span data-icon="hardDrive" data-icon-size="15"></span>Storage</div>
         <div class="v" id="capStorage">Checking…</div>
         <div class="s" id="capStorageSub"></div></div>
-      <div class="cap"><div class="k">Connection</div>
+      <div class="cap"><div class="k"><span data-icon="wifi" data-icon-size="15"></span>Connection</div>
         <div class="v" id="capNet">Checking…</div>
         <div class="s">Only needed for the first download. After that, offline is fine.</div></div>
     </div>
@@ -264,47 +324,48 @@
 
   <!-- TIERS -->
   <section class="card" id="tierCard">
-    <h2>🧠 Choose your brain</h2>
+    <h2><span data-icon="brain" data-icon-size="22"></span>Choose your brain</h2>
     <p class="muted">Pick a size, then download it once over Wi-Fi if you can.
     Sizes below are the real model files, plus small config/tokenizer files.</p>
     <div class="tierGrid" id="tierGrid"></div>
     <div class="progressWrap" id="dlProgressWrap"><div class="progressBar" id="dlProgressBar"></div></div>
     <div class="progressText" id="dlProgressText"></div>
-    <button class="btn ghost hidden" id="dlCancelBtn">Cancel download</button>
+    <button class="btn ghost hidden" id="dlCancelBtn"><span data-icon="x" data-icon-size="17"></span>Cancel download</button>
     <div class="statusLine" id="modelStatus"></div>
   </section>
 
   <!-- CHAT -->
   <section class="card" id="chatCard">
-    <h2>💬 Chat</h2>
+    <h2><span data-icon="chat" data-icon-size="22"></span>Chat</h2>
     <p class="muted" id="chatHint">Download a brain above, then ask anything.
     Try a quick action:</p>
     <div class="chips" id="quickChips"></div>
     <div id="messages">
       <div class="empty" id="chatEmpty">
+        <span data-icon="plane" data-icon-size="30"></span><br>
         No messages yet.<br>
         Once your model is downloaded, ask it to explain something,
         summarise a long text, or help you write a message — even in
-        aeroplane mode. ✈️
+        aeroplane mode.
       </div>
     </div>
     <label class="toggleRow hidden" id="docToggleRow">
       <input type="checkbox" id="docToggle">
-      <span>📄 Ask my documents <span class="muted">(answers grounded in what you added below)</span></span>
+      <span><span data-icon="doc" data-icon-size="17"></span> Ask my documents <span class="muted">(answers grounded in what you added below)</span></span>
     </label>
     <div class="composer">
-      <button class="roundBtn" id="micBtn" aria-label="Voice typing" title="Voice typing">🎙️</button>
+      <button class="roundBtn" id="micBtn" aria-label="Voice typing" title="Voice typing"><span data-icon="mic" data-icon-size="22"></span></button>
       <textarea id="chatInput" rows="1" placeholder="Ask PocketMind…"></textarea>
-      <button class="roundBtn send" id="sendBtn" aria-label="Send">➤</button>
-      <button class="roundBtn hidden" id="stopBtn" aria-label="Stop generating" title="Stop">■</button>
+      <button class="roundBtn send" id="sendBtn" aria-label="Send" title="Send"><span data-icon="send" data-icon-size="21"></span></button>
+      <button class="roundBtn hidden" id="stopBtn" aria-label="Stop generating" title="Stop"><span data-icon="stop" data-icon-size="19"></span></button>
     </div>
     <div class="statusLine" id="chatStatus"></div>
-    <button class="btn ghost" id="newChatBtn">＋ New chat</button>
+    <button class="btn ghost" id="newChatBtn"><span data-icon="plus" data-icon-size="18"></span>New chat</button>
   </section>
 
   <!-- DOCUMENTS -->
   <section class="card" id="docCard">
-    <h2>📄 Ask your documents</h2>
+    <h2><span data-icon="doc" data-icon-size="22"></span>Ask your documents</h2>
     <p class="muted">Paste notes or upload a .txt / .md file. PocketMind
     reads it on this phone, then answers questions from it and shows the
     exact excerpts it used. First use downloads a small search model
@@ -313,12 +374,12 @@
     <input type="text" id="docName" placeholder="e.g. Biology notes">
     <label class="f" for="docText">Paste text</label>
     <textarea id="docText" rows="5" placeholder="Paste your notes, a chapter, a contract…"></textarea>
-    <button class="btn" id="docAddBtn">Add pasted text</button>
+    <button class="btn" id="docAddBtn"><span data-icon="plus" data-icon-size="18"></span>Add pasted text</button>
     <label class="f" for="docFile">…or upload a .txt / .md file</label>
     <input type="file" id="docFile" accept=".txt,.md,text/plain,text/markdown">
     <div class="statusLine" id="docStatus"></div>
     <div id="docList"></div>
-    <button class="btn danger hidden" id="docClearBtn">Clear all documents</button>
+    <button class="btn danger hidden" id="docClearBtn"><span data-icon="trash" data-icon-size="17"></span>Clear all documents</button>
   </section>
 
   <footer class="family">
@@ -330,8 +391,8 @@
 <div id="drawerShade"></div>
 <aside id="drawer" aria-label="Settings">
   <div class="drawerHead">
-    <h2>⚙️ Settings</h2>
-    <button class="iconBtn" id="drawerClose" aria-label="Close settings">✕</button>
+    <h2><span data-icon="gear" data-icon-size="22"></span>Settings</h2>
+    <button class="iconBtn" id="drawerClose" aria-label="Close settings"><span data-icon="x" data-icon-size="20"></span></button>
   </div>
 
   <label class="f" for="setTier">Chat model</label>
@@ -344,14 +405,33 @@
 
   <label class="f" for="setVoice">Read-aloud voice</label>
   <select id="setVoice"></select>
-  <p class="muted">Used by the 🔊 Read aloud button on answers. First use
+  <p class="muted">Used by the Read aloud button on answers. First use
   downloads the Kokoro voice model (~86–92 MB, one time).</p>
 
-  <h3>💾 Storage &amp; downloaded models</h3>
+
+  <h3><span data-icon="palette" data-icon-size="19"></span>Appearance</h3>
+  <label class="f">Chat theme</label>
+  <div class="swatchRow" id="themeRow" role="group" aria-label="Chat theme">
+    <button class="swatch" data-theme-pick="violet" aria-pressed="true">
+      <span class="dot3" style="background:linear-gradient(135deg,#8b5cf6,#6366f1 55%,#e879f9)"></span>Violet</button>
+    <button class="swatch" data-theme-pick="ocean" aria-pressed="false">
+      <span class="dot3" style="background:linear-gradient(135deg,#0ea5b7,#2563eb 55%,#5eead4)"></span>Ocean</button>
+    <button class="swatch" data-theme-pick="sunset" aria-pressed="false">
+      <span class="dot3" style="background:linear-gradient(135deg,#f97316,#e11d48 55%,#fbbf24)"></span>Sunset</button>
+  </div>
+  <label class="f"><span data-icon="type" data-icon-size="15"></span> Message text size</label>
+  <div class="segRow" id="fontRow" role="group" aria-label="Message text size">
+    <button class="seg" data-font-pick="small" aria-pressed="false" style="font-size:13px">Small</button>
+    <button class="seg" data-font-pick="medium" aria-pressed="true" style="font-size:15px">Medium</button>
+    <button class="seg" data-font-pick="large" aria-pressed="false" style="font-size:17px">Large</button>
+  </div>
+  <p class="muted">Theme and text size are saved on this phone only.</p>
+
+  <h3><span data-icon="database" data-icon-size="19"></span>Storage &amp; downloaded models</h3>
   <p class="muted" id="storageDetail">Checking storage…</p>
   <div id="modelList"></div>
 
-  <h3>ℹ️ About &amp; honest limits</h3>
+  <h3><span data-icon="info" data-icon-size="19"></span>About &amp; honest limits</h3>
   <p class="muted">
     PocketMind runs open models fully in your browser: SmolLM2 360M or
     Qwen3 0.6B for chat, Whisper tiny.en for voice typing, Kokoro for
@@ -387,6 +467,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="icons.js"></script>
 <script src="helpers.js"></script>
 <script src="app.js"></script>
 </body>
