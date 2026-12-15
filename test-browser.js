@@ -73,13 +73,16 @@ const siteServer = http.createServer((req, res) => {
 
   const tiers = await page.evaluate(() =>
     [...document.querySelectorAll(".tier")].map((c) => c.innerText));
-  log("two tier cards render", tiers.length === 2);
-  log("lite card shows real size (272.4 WebGPU or 363.1 WASM)",
-    /Lite/.test(tiers[0]) && /SmolLM2 360M/.test(tiers[0]) &&
-    /(272\.4|363\.1) MB/.test(tiers[0]), tiers[0].replace(/\n/g, " ").slice(0, 140));
+  log("three tier cards render (mini/lite/standard)", tiers.length === 3);
+  log("mini card shows real size (135.7 MB WASM q8)",
+    /Mini/.test(tiers[0]) && /SmolLM2 135M/.test(tiers[0]) &&
+    /135\.7 MB/.test(tiers[0]), tiers[0].replace(/\n/g, " ").slice(0, 140));
+  log("lite card shows real size (363.1 MB WASM q8)",
+    /Lite/.test(tiers[1]) && /SmolLM2 360M/.test(tiers[1]) &&
+    /363\.1 MB/.test(tiers[1]), tiers[1].replace(/\n/g, " ").slice(0, 140));
   log("standard card shows real size (569.8 WebGPU or 617.7 WASM)",
-    /Standard/.test(tiers[1]) && /Qwen3 0\.6B/.test(tiers[1]) &&
-    /(569\.8|617\.7) MB/.test(tiers[1]), tiers[1].replace(/\n/g, " ").slice(0, 140));
+    /Standard/.test(tiers[2]) && /Qwen3 0\.6B/.test(tiers[2]) &&
+    /(569\.8|617\.7) MB/.test(tiers[2]), tiers[2].replace(/\n/g, " ").slice(0, 140));
   log("tier cards note + small config/tokenizer files",
     tiers.every((t) => /small config\/tokenizer files/.test(t)));
   log("download buttons present, none auto-started",
@@ -172,26 +175,84 @@ const siteServer = http.createServer((req, res) => {
   log("voice picker has 4 Kokoro voices",
     drawer.voices.join(",") === "af_heart,af_bella,am_michael,bf_emma",
     drawer.voices.join(","));
-  log("settings lists all 5 models with download state",
-    /Lite chat/.test(drawer.models) && /Standard chat/.test(drawer.models) &&
+  log("settings lists all 6 models with download state",
+    /Mini chat/.test(drawer.models) && /Lite chat/.test(drawer.models) &&
+    /Standard chat/.test(drawer.models) &&
     /Whisper/.test(drawer.models) && /MiniLM/.test(drawer.models) &&
     /Kokoro/.test(drawer.models) && /not downloaded/.test(drawer.models));
   log("storage detail renders", drawer.storage.length > 10, drawer.storage);
-  log("family footer in settings incl PrepNaija + Discaro, no PocketMind",
-    /PrepNaija/.test(drawer.footer) && /Discaro/.test(drawer.footer) &&
-    /Orange Hunt/.test(drawer.footer) && !/PocketMind/.test(drawer.footer));
+  log("family footer in settings is single hub link",
+    /More projects by Bangees/.test(drawer.footer));
   await page.screenshot({ path: path.join(__dirname, "test-screenshot-settings.png") });
   await page.click("#drawerClose");
   await sleep(350);
 
   const footerLinks = await page.evaluate(() =>
     [...document.querySelectorAll("#familyNav a")].map((a) => a.href));
-  log("page family footer links (25 family + Discaro)",
-    footerLinks.length === 26 &&
-    footerLinks.includes("https://iambangees.github.io/prepnaija/") &&
-    footerLinks.includes("https://discaro.vercel.app/") &&
-    !footerLinks.some((h) => /pocketmind/.test(h)),
+  log("page family footer is single hub link",
+    footerLinks.length === 1 &&
+    footerLinks[0] === "https://iambangees.github.io/bangees-hub/",
     footerLinks.length + " links");
+
+
+  /* ---- v6 icons + appearance ---- */
+  const iconStats = await page.evaluate(() => ({
+    svgs: document.querySelectorAll("svg.ic").length,
+    tierIcons: document.querySelectorAll(".tierIcon svg.ic").length,
+    chipIcons: document.querySelectorAll("#quickChips .chip svg.ic").length,
+    micIcon: !!document.querySelector("#micBtn svg.ic"),
+    sendIcon: !!document.querySelector("#sendBtn svg.ic")
+  }));
+  log("custom SVG icons render across UI (40+)",
+    iconStats.svgs >= 40 && iconStats.tierIcons === 3 &&
+    iconStats.chipIcons === 5 && iconStats.micIcon && iconStats.sendIcon,
+    JSON.stringify(iconStats));
+  log("zero emoji in rendered DOM (text + placeholders + aria-labels)",
+    await page.evaluate(() => {
+      const re = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
+      const texts = [document.body.innerText];
+      document.querySelectorAll("[placeholder],[aria-label],[title]").forEach((el) => {
+        texts.push(el.getAttribute("placeholder") || "");
+        texts.push(el.getAttribute("aria-label") || "");
+        texts.push(el.getAttribute("title") || "");
+      });
+      return !re.test(texts.join(" "));
+    }));
+  await page.click("#menuBtn");
+  await sleep(400);
+  await page.click("[data-theme-pick='ocean']");
+  await page.click("[data-font-pick='large']");
+  await sleep(200);
+  const appearance = await page.evaluate(() => ({
+    theme: document.documentElement.getAttribute("data-theme"),
+    font: document.documentElement.getAttribute("data-fontsize"),
+    saved: JSON.parse(localStorage.getItem("pocketmind-v1") || "{}"),
+    chatFont: getComputedStyle(document.documentElement)
+      .getPropertyValue("--chatFont").trim()
+  }));
+  log("theme + font size apply and persist",
+    appearance.theme === "ocean" && appearance.font === "large" &&
+    appearance.saved.theme === "ocean" && appearance.saved.fontSize === "large" &&
+    appearance.chatFont === "17px", JSON.stringify(appearance));
+  await page.screenshot({ path: path.join(__dirname, "test-screenshot-ocean.png") });
+  await page.click("[data-theme-pick='violet']");
+  await page.click("[data-font-pick='medium']");
+  await page.click("#drawerClose");
+  await sleep(350);
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(300);
+  await page.screenshot({ path: path.join(__dirname, "test-screenshot-desktop.png") });
+  log("no horizontal overflow at 360px", await page.evaluate(async () => {
+    return document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth + 1;
+  }));
+  await page.setViewport({ width: 360, height: 740, isMobile: true });
+  await sleep(300);
+  log("no horizontal overflow at 360px (mobile)", await page.evaluate(() =>
+    document.documentElement.scrollWidth <=
+    document.documentElement.clientWidth + 1));
+  await page.screenshot({ path: path.join(__dirname, "test-screenshot-mobile.png") });
 
   log("zero console errors", errors.length === 0, errors.join(" | ").slice(0, 300));
 

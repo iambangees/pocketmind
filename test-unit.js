@@ -1,6 +1,8 @@
 /* PocketMind — unit tests for helpers.js pure logic.
    Run: node test-unit.js */
 const H = require("./site/helpers.js");
+const I = require("./site/icons.js");
+const fs = require("fs");
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
@@ -231,6 +233,39 @@ ok("buildChatMessages drops gibberish assistant history", (() => {
      { role: "assistant", content: "'2\";2/2.,!:#*&24+4/::>)53-%" }],
     "who are you?", { tierKey: "mini" });
   return m.length === 3 && m[1].content === "hi" && m[2].content === "who are you?";
+})());
+
+
+/* ---- icon registry (v6: zero emoji UI) ---- */
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u;
+ok("icon registry has 30+ icons", Object.keys(I.ICONS).length >= 30,
+  Object.keys(I.ICONS).length + " icons");
+ok("icon() renders svg in system style", (() => {
+  const svg = I.icon("brain", 22);
+  return svg.startsWith("<svg") && svg.includes('viewBox="0 0 24 24"') &&
+    svg.includes('stroke-width="1.8"') && svg.includes('width="22"');
+})());
+ok("icon() falls back to info for unknown names",
+  I.icon("nope-not-real") === I.icon("info"));
+ok("no emoji in icon registry markup",
+  !EMOJI_RE.test(Object.values(I.ICONS).join("")));
+ok("no emoji in index.html / app.js UI source", (() => {
+  const html = fs.readFileSync(__dirname + "/site/index.html", "utf8");
+  const app = fs.readFileSync(__dirname + "/site/app.js", "utf8");
+  return !EMOJI_RE.test(html) && !EMOJI_RE.test(app);
+})());
+ok("every data-icon placeholder + icon() call is registered", (() => {
+  const html = fs.readFileSync(__dirname + "/site/index.html", "utf8");
+  const app = fs.readFileSync(__dirname + "/site/app.js", "utf8");
+  const names = new Set();
+  for (const m of html.matchAll(/data-icon="([a-zA-Z]+)"/g)) names.add(m[1]);
+  for (const m of app.matchAll(/icon\("([a-zA-Z]+)"/g)) names.add(m[1]);
+  const missing = [...names].filter((n) => !I.ICONS[n]);
+  return missing.length === 0;
+})());
+ok("sw caches icons.js shell", (() => {
+  const sw = fs.readFileSync(__dirname + "/site/sw.js", "utf8");
+  return sw.includes('"./icons.js"') && /pocketmind-v\d+/.test(sw);
 })());
 
 console.log("\n" + pass + "/" + (pass + fail) + " unit tests passed");
